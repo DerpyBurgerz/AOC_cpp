@@ -1,0 +1,109 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+
+struct Div {int x; };
+struct Add {string s; };
+struct Mul {int x; };
+struct Rep {char x; char y; };
+struct Bks {};
+struct Oct {};
+
+using Action = variant<Div, Add, Mul, Rep, Bks, Oct>;
+// list<Action> actions = {
+//     Add {"9"},
+//     Mul {9},
+//     Div {2},
+//     Rep {'1','9'},
+//     Oct {},
+//     Bks {}
+// };
+list<Action> actions = {
+    Div {3},
+    Add {"7"},
+    Mul {9},
+    Rep {'0','1'},
+    Add {"9"},
+    Mul {6},
+    Bks {},
+    Rep {'1', '9'},
+    Oct {}
+};
+auto numbers = set<int>{};
+void rec(const int x, int steps, set<int> &nums) {
+    if (steps >= 3) {
+        cout << x << "\n";
+        nums.insert(x);
+        return;
+    }
+    stringstream ss;
+    ss << x;
+    string str;
+    ss >> str;
+
+    int out;
+    for (auto a : actions) {
+        switch (a.index()) {
+            case 0: // div
+                out = x / get<0>(a).x;
+                break;
+            case 1: // add
+                {
+                string new_str = str;
+                new_str.append(get<1>(a).s);
+                if (new_str[0] == '0') {
+                    new_str.erase(0, 1);
+                }
+                ss.clear();
+                ss << new_str;
+                ss >> out;
+                break;
+        }
+            case 2: // mul
+                out = x * get<2>(a).x;
+                break;
+            case 3: // rep
+                {
+                auto new_str = str;
+                ranges::replace(new_str, get<3>(a).x, get<3>(a).y);
+                ss.clear();
+                ss.str("");
+                ss << new_str;
+                ss >> out;
+                break;
+                }
+            case 4: // bks
+            {
+                auto new_str = str;
+                new_str.pop_back();
+                ss.clear();
+                ss.str("");
+                ss << new_str;
+                ss >> out;
+                break;
+            }
+            case 5:
+                ss.clear();
+                ss.str("");
+                ss << oct << x;
+                ss.seekg(0);
+                ss >> dec >> out;
+                break;
+            default: ;
+                cout << "WTF HAPPENED" << "\n";
+                break;
+        }
+
+        rec(out, steps + 1, nums);
+    }
+}
+
+int main() {
+    set<int> nums = {};
+    rec(0, 0, nums);
+    int sum = 0;
+    for (const auto n : nums) {
+        sum += n;
+    }
+    cout << sum << "\n";
+}
